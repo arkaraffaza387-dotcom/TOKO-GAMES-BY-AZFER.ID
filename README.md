@@ -16,10 +16,12 @@
             --error: #d63031;
             --vip-gold: #fdcb6e;
             --vvip-red: #ff7675;
+            --admin-black: #2d3436;
             --member-gradient: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
             --vvip-gradient: linear-gradient(135deg, #d63031 0%, #ff7675 100%);
+            --admin-gradient: linear-gradient(135deg, #000000 0%, #434343 100%); /* Tema Gelap Mewah */
             --apk-color: #ff7675;
-            --netys-color: #00b894; /* Warna khusus untuk Netys */
+            --netys-color: #00b894;
         }
 
         * {
@@ -110,6 +112,7 @@
         .vip-theme { border-top: 4px solid var(--vip-gold); }
         .member-theme { border-top: 4px solid var(--primary); background: var(--member-gradient); }
         .vvip-theme { border-top: 4px solid var(--vvip-red); background: var(--vvip-gradient); }
+        .admin-theme { border-top: 4px solid #fff; background: var(--admin-gradient); } /* Tema Admin */
         .apk-theme { border-top: 4px solid var(--apk-color); }
         .netys-theme { border-top: 4px solid var(--netys-color); }
 
@@ -280,6 +283,18 @@
             background-color: #ffeaa7;
         }
 
+        .btn-admin {
+            background-color: #fff;
+            color: #000;
+            font-weight: bold;
+            border: 2px solid #fff;
+        }
+        
+        .btn-admin:hover {
+            background-color: #000;
+            color: #fff;
+        }
+
         .btn-apk {
             background-color: var(--apk-color);
             color: white;
@@ -365,7 +380,7 @@
                 </div>
             </div>
 
-            <!-- Membership VVIP BARU -->
+            <!-- Membership VVIP -->
             <div class="card vvip-theme">
                 <div class="card-header" style="color: white;">MEMBERSHIP VVIP 👑</div>
                 <div class="card-body">
@@ -399,6 +414,44 @@
                     </div>
 
                     <button onclick="buyVvip()" class="btn btn-vvip">Beli VVIP Sekarang</button>
+                </div>
+            </div>
+
+            <!-- ADMIN VVIP BARU -->
+            <div class="card admin-theme">
+                <div class="card-header" style="color: white; text-transform: uppercase; letter-spacing: 1px;">ADMIN VVIP 💻</div>
+                <div class="card-body">
+                    <p style="font-size: 0.9rem; color: #ccc; text-align: center;">Akses penuh ke sistem website AZFER STORE.</p>
+                    
+                    <div class="price-tag" style="text-align: center; color: #fff;">Rp 5.000.000</div>
+                    
+                    <ul style="margin-left: 20px; margin-bottom: 15px; font-size: 0.9rem; color: #ddd;">
+                        <li>✅ PROMO 100% (Gunakan Kupon)</li>
+                        <li>✅ DAPET AKSES WEB</li>
+                        <li>✅ DAPET AKSES ADMIN WEB</li>
+                        <li>✅ DAPAT AKSES CODE CSS, HTML, JS WEB</li>
+                    </ul>
+
+                    <!-- Kode disembunyikan -->
+                    <div class="code-info" style="border-color: #fff; color: #fff; border-style: solid;">KODE: ****** (Hubungi Admin Langsung)</div>
+                    <p style="font-size: 0.8rem; text-align: center; margin-bottom: 10px; color: #fab1a0;">Item Eksklusif. Gunakan kupon khusus jika ada.</p>
+
+                    <!-- Fitur Kupon Admin -->
+                    <div class="form-group">
+                        <label>Kode Promo / Kupon</label>
+                        <div class="coupon-container">
+                            <input type="text" id="admin-coupon" placeholder="Masukkan Kode Admin">
+                            <button onclick="checkCoupon('ADMIN')" class="btn-check-coupon" style="background-color: #fff; color: #000;">Cek</button>
+                        </div>
+                        <div id="admin-coupon-msg" class="coupon-message"></div>
+                    </div>
+
+                    <div id="admin-price-display" class="final-price" style="display:none; border-color: #fff;">
+                        <div>Total Bayar:</div>
+                        <div class="discounted-price" id="admin-final-price" style="color: #fff;">Rp 0</div>
+                    </div>
+
+                    <button onclick="buyAdmin()" class="btn btn-admin">Beli Akses Admin</button>
                 </div>
             </div>
         </div>
@@ -653,7 +706,7 @@
                 </div>
             </div>
 
-            <!-- KEY NETYS BARU -->
+            <!-- KEY NETYS -->
             <div class="card netys-theme">
                 <div class="card-header" style="color: var(--netys-color);">KEY NETYS 🔑</div>
                 <div class="card-body">
@@ -797,6 +850,7 @@
         
         // --- DAFTAR KUPON TERSEDIA ---
         const coupons = {
+            "ADMIN_AZFER2013": { discount: 1.00, desc: "Diskon Admin 100% (GRATIS)" }, // Kupon Admin Baru
             "MEMBER_VVIP2013": { discount: 0.49, desc: "Diskon VVIP 49%" }, 
             "MEMBER_SHIP1": { discount: 0.37, desc: "Diskon Member 37%" }, 
             "TOKO.ID": { discount: 0.25, desc: "Diskon 25%" },
@@ -810,7 +864,8 @@
             'ACC_FF': null, 'ACC_ML': null, 'ACC_PUBG': null,
             'MEMBER': null,
             'VVIP': null,
-            'NETYS': null, // Tambahan untuk Netys
+            'ADMIN': null, // Tambahan untuk Admin
+            'NETYS': null,
             // Tambahan untuk APK
             'APK_GTA_SA': null,
             'APK_GTA_VC': null,
@@ -828,6 +883,7 @@
             else if (sectionId === 'VIP') { inputId = 'vip-coupon'; msgId = 'vip-coupon-msg'; }
             else if (sectionId === 'MEMBER') { inputId = 'member-coupon'; msgId = 'member-coupon-msg'; }
             else if (sectionId === 'VVIP') { inputId = 'vvip-coupon'; msgId = 'vvip-coupon-msg'; }
+            else if (sectionId === 'ADMIN') { inputId = 'admin-coupon'; msgId = 'admin-coupon-msg'; }
             else if (sectionId === 'NETYS') { inputId = 'netys-coupon'; msgId = 'netys-coupon-msg'; }
             else if (sectionId.startsWith('APK_')) {
                 // Logika dinamis untuk APK
@@ -856,6 +912,7 @@
                 else if (sectionId === 'VIP') calculateVipPrice();
                 else if (sectionId === 'MEMBER') calculateMemberPrice();
                 else if (sectionId === 'VVIP') calculateVvipPrice();
+                else if (sectionId === 'ADMIN') calculateAdminPrice();
                 else if (sectionId === 'NETYS') calculateNetysPrice();
                 else if (sectionId.startsWith('APK_')) calculateApkPrice(sectionId);
                 else updateAccountPriceDisplay(sectionId);
@@ -868,6 +925,7 @@
                 else if (sectionId === 'VIP') resetVipPriceDisplay();
                 else if (sectionId === 'MEMBER') resetMemberPriceDisplay();
                 else if (sectionId === 'VVIP') resetVvipPriceDisplay();
+                else if (sectionId === 'ADMIN') resetAdminPriceDisplay();
                 else if (sectionId === 'NETYS') resetNetysPriceDisplay();
                 else if (sectionId.startsWith('APK_')) resetApkPriceDisplay(sectionId);
                 else resetAccountPriceDisplay(sectionId);
@@ -876,6 +934,39 @@
 
         function formatRupiah(angka) {
             return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(angka);
+        }
+
+        // --- LOGIKA ADMIN VVIP ---
+        const ADMIN_PRICE = 5000000; // Harga contoh 5 Juta
+
+        function calculateAdminPrice() {
+            const displayEl = document.getElementById('admin-price-display');
+            const finalPriceEl = document.getElementById('admin-final-price');
+            displayEl.style.display = 'block';
+
+            if (activeCoupons['ADMIN']) {
+                const discountAmount = ADMIN_PRICE * activeCoupons['ADMIN'].discount;
+                const finalPrice = ADMIN_PRICE - discountAmount;
+                finalPriceEl.innerHTML = `<span class="original-price">${formatRupiah(ADMIN_PRICE)}</span><br>${formatRupiah(finalPrice)}`;
+            } else {
+                finalPriceEl.textContent = formatRupiah(ADMIN_PRICE);
+            }
+        }
+
+        function resetAdminPriceDisplay() {
+            document.getElementById('admin-price-display').style.display = 'none';
+        }
+
+        function buyAdmin() {
+            let finalPrice = ADMIN_PRICE;
+            let couponText = "";
+            
+            if (activeCoupons['ADMIN']) {
+                finalPrice = ADMIN_PRICE - (ADMIN_PRICE * activeCoupons['ADMIN'].discount);
+                couponText = `🏷️ Kupon: ${Object.keys(coupons).find(key => coupons[key] === activeCoupons['ADMIN']).toUpperCase()} (${activeCoupons['ADMIN'].desc})\n`;
+            }
+
+            sendToWhatsApp("ADMIN VVIP ACCESS", finalPrice, couponText, { type: "Admin Access" });
         }
 
         // --- LOGIKA KEY NETYS ---
@@ -1183,3 +1274,4 @@
     </script>
 </body>
 </html>
+
